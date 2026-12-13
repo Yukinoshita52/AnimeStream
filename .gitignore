@@ -1,0 +1,22 @@
+# Local runtime data and credentials never belong in the source repository.
+/data.json
+/activity-cache.json*
+/archive-state.json*
+/cache/
+/logs/
+/backups/
+/test-artifacts/
+/MediaLibrary/
+/AnimeStream/
+/Media/
+/.obsidian/
+/.private/
+/.env
+/.env.*
+*.log
+*.tmp
+*.pem
+*.key
+/node_modules/
+.DS_Store
+Thumbs.db
