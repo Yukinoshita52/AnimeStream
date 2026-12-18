@@ -1,7 +1,7 @@
 {
   "id": "media-library",
   "name": "AnimeStream",
-  "version": "1.7.1",
+  "version": "2.0.0",
   "minAppVersion": "1.11.4",
   "description": "通过独立看板管理 Bangumi 收藏、评分、逐集进度与活动。",
   "author": "Yukino",

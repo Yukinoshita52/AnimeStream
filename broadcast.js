@@ -76,7 +76,7 @@ class BroadcastService {
   dispose() { this.disposed = true; }
   changed() { if (!this.disposed) this.onChange(); }
   async request(route) {
-    const res = await this.send({ url: `https://api.bgm.tv${route}`, method: "GET", headers: { "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)" } });
+    const res = await this.send({ url: `https://api.bgm.tv${route}`, method: "GET", headers: { "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)" } });
     if (res.status < 200 || res.status >= 300) throw new LibraryError(`放送资料返回 HTTP ${res.status}`);
     try { return JSON.parse(res.text); } catch { throw new LibraryError("放送资料不是有效 JSON"); }
   }

@@ -1,6 +1,12 @@
 # AnimeStream 版本更新记录
 
-当前版本：**1.7.1**，与 [manifest.json](manifest.json) 一致。历史编号已按现行规则统一，[新旧编号对照](docs/records/历史版本编号对照.md) 保留原始代码定位。以下按统一编号从新到旧记录功能变化；操作方法见 [使用指南](docs/user/使用指南.md)，运行环境、测试结果和实机验证边界见 [验收记录](docs/records/验收记录.md)。
+当前版本：**2.0.0**，与 [manifest.json](manifest.json) 一致。历史编号已按现行规则统一，[新旧编号对照](docs/records/历史版本编号对照.md) 保留原始代码定位。以下按统一编号从新到旧记录功能变化；操作方法见 [使用指南](docs/user/使用指南.md)，运行环境、测试结果和实机验证边界见 [验收记录](docs/records/验收记录.md)。
+
+## 2.0.0 — 移除旧版迁移
+
+- 不再包含 0.11 → 0.12（Markdown 笔记集中到 `library.json`、停用 Base 和 Markdown 首页）与 1.0.0 → 1.0.1（`MediaLibrary/` → `AnimeStream/`）的迁移代码。1.0.1 及以后的库不受影响；更早版本请先安装 1.7.1 完成迁移，再升级。
+- 全新库首次启用时直接创建空的 `library.json`。
+- 移除一次性开发脚本 `scripts/import-memo-history.js`、`scripts/build-history-review.js`。
 
 ## 1.7.1 — 修复作品资源刷新
 

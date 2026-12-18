@@ -30,7 +30,7 @@ class TimelineClient {
     if (until != null) query.set("until", String(until));
     const res = await this.send({
       url: `https://next.bgm.tv/p1/users/${encodeURIComponent(this.username)}/timeline?${query}`,
-      headers: { "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)", Accept: "application/json" }
+      headers: { "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)", Accept: "application/json" }
     });
     if (res.status < 200 || res.status >= 300) throw new LibraryError(`时光胶囊返回 HTTP ${res.status}，已保留补拉进度，可稍后继续`);
     let rows;
@@ -121,7 +121,7 @@ class WebTimelineClient {
     const query = new URLSearchParams({ type: "all", page: String(page) });
     const res = await this.send({
       url: `https://bgm.tv/user/${encodeURIComponent(this.username)}/timeline?${query}`,
-      headers: { "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)", Accept: "text/html" }
+      headers: { "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)", Accept: "text/html" }
     });
     if (res.status !== 200) throw new LibraryError(`网页时光胶囊返回 HTTP ${res.status}，已保留补拉进度`);
     return parseWebPage(this.parseDocument(res.text), this.username, this.uid, this.offset, page);

@@ -118,7 +118,7 @@ class BangumiClient {
     return jsonResponse(await this.send({
       url: `https://api.bgm.tv/v0${path}`, method,
       headers: {
-        "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)",
+        "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)",
         ...(this.token ? { Authorization: `Bearer ${this.token}` } : {}),
         ...(body ? { "Content-Type": "application/json" } : {})
       },
@@ -150,7 +150,7 @@ class BangumiClient {
     try {
       const result = jsonResponse(await this.send({
         url: `https://api.bgm.tv/ep/${id}/status/remove`, method: "POST",
-        headers: { "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)",
+        headers: { "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)",
           Authorization: `Bearer ${this.token}`, "Content-Type": "application/x-www-form-urlencoded" },
         body: ""
       }), "Bangumi 网页进度");

@@ -82,8 +82,8 @@ class LibraryStore {
     });
     this.pending = task.catch(() => {}); return task;
   }
-  replace(entries, migration) {
-    return this.mutate(data => { data.entries = clone(entries); if (migration) data.migration = clone(migration); });
+  replace(entries) {
+    return this.mutate(data => { data.entries = clone(entries); });
   }
   add(fm) {
     return this.mutate(data => {

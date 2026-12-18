@@ -1,7 +1,7 @@
 "use strict";
 
 const Obsidian = require("obsidian");
-const { Plugin, PluginSettingTab, Setting, SecretComponent, Modal, Notice, MarkdownRenderer, parseYaml, getFrontMatterInfo } = Obsidian;
+const { Plugin, PluginSettingTab, Setting, SecretComponent, Modal, Notice, MarkdownRenderer } = Obsidian;
 const path = require("node:path");
 const fs = require("node:fs/promises");
 let C;
@@ -34,7 +34,7 @@ class MediaLibrary extends Plugin {
     for (const [name, field] of [["activity-detail.js", "activityDetail"], ["timeline.js", "timeline"], ["heatmap-ui.js", "heatmapUi"],
       ["debug-log.js", "debugModule"], ["network.js", "networkModule"], ["debug-ui.js", "debugUi"],
       ["cover-cache.js", "coverModule"], ["cover-ui.js", "coverUi"],
-      ["data-root-migration.js", "dataRootMigration"], ["library-store.js", "storeModule"], ["subject-info.js", "subjectInfoModule"], ["library-migration.js", "migrationModule"], ["dashboard-storage.js", "dashboardStorage"],
+      ["library-store.js", "storeModule"], ["subject-info.js", "subjectInfoModule"],
       ["episode-airing.js", "episodeAiring"], ["collection-data.js", "collectionData"], ["broadcast.js", "broadcastModule"], ["broadcast-ui.js", "broadcastUi"],
       ["episode-menu.js", "episodeMenu"], ["settings-actions.js", "settingsActions"],
       ["history-time.js", "historyTime"], ["history-store.js", "historyModule"], ["completion-history.js", "completionHistory"], ["history-ui.js", "historyUi"],
@@ -60,7 +60,6 @@ class MediaLibrary extends Plugin {
     const saved = await this.loadData() || {};
     this.state = { settings: { ...DEFAULTS, ...saved.settings }, baselines: saved.baselines || {}, qbitCheck: saved.qbitCheck || null, qbitRss: saved.qbitRss || null, qbitUpgrade: saved.qbitUpgrade || {},
       libraryStorage: saved.libraryStorage || null, historyStorage: saved.historyStorage || null, historyIdentity: saved.historyIdentity || null };
-    await this.prepareDashboardStorage();
     this.logger = new this.debugModule.DebugLog(path.join(this.app.vault.adapter.getBasePath(), this.manifest.dir, "logs"), () => this.settings.debugLogging === true);
     const desktop = require("@electron/remote");
     this.resolveSystemProxy = target => desktop.session.defaultSession.resolveProxy(target);
@@ -125,8 +124,8 @@ class MediaLibrary extends Plugin {
     this.library = this.createLibraryStore();
     if (!await this.library.load()) {
       if (this.state.libraryStorage === 1) throw new C.LibraryError("媒体库数据文件缺失，已停止同步。请从本地 Git 或备份恢复“AnimeStream/library.json”后重载插件");
-      await this.migrationModule.migrate(this, await this.legacyEntries());
-    } else await this.migrationModule.finish(this);
+      await this.library.replace([]);
+    }
     if (this.state.libraryStorage !== 1) { this.state.libraryStorage = 1; await this.save(); }
     this.history = this.createHistoryStore();
     this.historyError = "";
@@ -145,7 +144,6 @@ class MediaLibrary extends Plugin {
     this.playback = new this.playbackModule.Playback(this, path.join(this.app.vault.adapter.getBasePath(), "AnimeStream", "playback.json"), { Modal });
     try { await this.playback.load(); } catch (error) { this.playback = null; this.notify(error.message, true); }
     this.subjectInfo = new this.subjectInfoModule.SubjectInfo(path.join(this.app.vault.adapter.getBasePath(), "AnimeStream", "subject-info.json"));
-    await this.retireDashboardFiles();
     await this.covers.renameKnown(this.library.list()).catch(() => this.logger.record("cover.failed", { code: "CACHE_RENAME" }));
     this.registerView("media-library-view", leaf => new this.ui.LibraryView(leaf, this));
     this.status = this.addStatusBarItem();
@@ -191,8 +189,6 @@ class MediaLibrary extends Plugin {
     this.panels.clear();
   }
   get settings() { return this.state.settings; }
-  async prepareDashboardStorage() { await this.dataRootMigration.migrate(this); return this.dashboardStorage.relocate(this.app.vault.adapter.getBasePath(), this.manifest.dir); }
-  retireDashboardFiles() { return this.dashboardStorage.retire(this); }
   createLibraryStore() { return new this.storeModule.LibraryStore(path.join(this.app.vault.adapter.getBasePath(), "AnimeStream", "library.json")); }
   createHistoryStore() {
     return new this.historyModule.HistoryStore(path.join(this.app.vault.adapter.getBasePath(), "AnimeStream", "history-edits.json"), { required: this.state.historyStorage === 1 });
@@ -470,37 +466,6 @@ class MediaLibrary extends Plugin {
     catch { this.notify("找不到使用指南文件，请重新安装插件", true); return; }
     this.app.setting.close();
     new GuideModal(this.app, text).open();
-  }
-  async fm(file) {
-    const content = await this.app.vault.read(file);
-    const info = getFrontMatterInfo(content);
-    return info.exists ? parseYaml(info.frontmatter) || {} : {};
-  }
-  async legacyEntries() {
-    const notes = [];
-    const root = this.app.vault.adapter.getBasePath();
-    for (const meta of Object.values(C.MEDIA_TYPES)) {
-      const folder = path.join(root, meta.folder);
-      let files;
-      try {
-        const stat = await fs.lstat(folder);
-        if (!stat.isDirectory() || stat.isSymbolicLink()) throw new C.LibraryError("旧媒体目录含链接，已停止迁移");
-        files = await fs.readdir(folder, { withFileTypes: true });
-      } catch (e) { if (e.code === "ENOENT") continue; throw e; }
-      for (const file of files) {
-        if (!file.name.endsWith(".md")) continue;
-        if (!file.isFile() || file.isSymbolicLink()) throw new C.LibraryError("旧条目含链接，已停止迁移");
-        const raw = await fs.readFile(path.join(folder, file.name), "utf8"), info = getFrontMatterInfo(raw);
-        const fm = info.exists ? parseYaml(info.frontmatter) || {} : {};
-        if (Number.isSafeInteger(fm.bgm_id)) notes.push({ path: `${meta.folder}/${file.name}`, fm, raw, body: raw.slice(info.contentStart) });
-      }
-    }
-    const ids = new Set();
-    for (const note of notes) {
-      if (ids.has(note.fm.bgm_id)) throw new C.LibraryError("媒体库中有重复 bgm_id，已停止同步");
-      ids.add(note.fm.bgm_id);
-    }
-    return notes;
   }
   async notes() { await this.library.refresh(); return this.library.list(); }
   async currentNote() {

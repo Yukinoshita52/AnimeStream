@@ -105,7 +105,7 @@ class QbitUpgrade {
     return this.exclusive("check", async () => {
       const local = await this.current(this.plugin.qbitClient());
       const res = await this.plugin.nativeNetwork.request({ url: LATEST, timeout: 20000, maxBytes: 1024 * 1024,
-        headers: { Accept: "application/vnd.github+json", "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)" } });
+        headers: { Accept: "application/vnd.github+json", "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)" } });
       if (res.failure || res.status !== 200) throw new LibraryError(`读取增强版发行页失败${res.status ? `（HTTP ${res.status}）` : ""}，请稍后重试`);
       let release;
       try { release = JSON.parse(res.text); } catch { throw new LibraryError("发行页数据格式异常"); }
@@ -144,7 +144,7 @@ class QbitUpgrade {
       const file = path.join(this.folder, asset.name);
       const res = await this.plugin.nativeNetwork.download({ url: asset.url, file, maxBytes: 96 * 1024 * 1024, timeout: 600000,
         hosts: ["github.com", "objects.githubusercontent.com", "release-assets.githubusercontent.com"],
-        headers: { "User-Agent": "AnimeStream/1.7.1 (Obsidian Desktop)" } });
+        headers: { "User-Agent": "AnimeStream/2.0.0 (Obsidian Desktop)" } });
       if (res.failure) throw Object.assign(new LibraryError("安装包下载失败，请稍后重试"), { diagnosticCode: res.failure.code });
       if (res.bytes !== asset.size || res.sha256 !== asset.sha256) {
         await fs.unlink(file).catch(() => {});

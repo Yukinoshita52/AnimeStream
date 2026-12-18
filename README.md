@@ -2,7 +2,7 @@
 
 在 Obsidian 里管理 Bangumi 收藏的桌面端插件：追番进度、评分、观看历程，以及通过 qBittorrent 自动下载新番。
 
-当前版本 **1.7.1**，变化见 [CHANGELOG](CHANGELOG.md)。
+当前版本 **2.0.0**，变化见 [CHANGELOG](CHANGELOG.md)。
 
 ## 功能
 
@@ -29,11 +29,11 @@ node scripts/install-to-vault.js <你的库目录>
 
 ### 升级
 
-1. 先备份整个库。从旧版本升级可能触发数据迁移，插件会自动备份原文件，但仍建议自己再备一份。
+1. 先备份整个库。
 2. 重新运行安装脚本，加 `--prune` 清掉旧版本留下的代码文件。
 3. 在 Obsidian 中重载插件。
 
-从 Media Library（1.0 之前的名字）升级时：数据目录会从 `MediaLibrary/` 迁移到 `AnimeStream/`。迁移时请保持 qBittorrent 运行，插件会同步更新已有任务的路径。插件 ID 仍是 `media-library`，原有配置、钥匙串引用和下载任务都继续有效。不要以新名字另建一个插件目录。
+插件 ID 仍是 `media-library`，不要以新名字另建一个插件目录。2.0.0 起不再包含旧版数据迁移：从 1.0.1 之前的版本（Markdown 笔记存储或 `MediaLibrary/` 数据目录）升级，请先安装 1.7.1 完成迁移，再升级到最新版。
 
 ## 文档
 

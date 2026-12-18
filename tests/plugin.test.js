@@ -78,9 +78,6 @@ async function harness({ initialSaved = null, initialLibrary = null, initialHist
     write: async (text, expected) => { assert.equal(historyText, expected); historyText = text; }
   } });
   plugin.app.workspace.openLinkText = async () => {};
-  plugin.legacyEntries = async () => [];
-  plugin.prepareDashboardStorage = async () => {};
-  plugin.retireDashboardFiles = async () => {};
   await plugin.onload();
   plugin.settings.username = "alice";
   const makeBangumiClient = plugin.client.bind(plugin);
